@@ -57,5 +57,7 @@ From the settings menu, you can:
 ## 📄 License
 This project is open-source. You are free to modify and distribute it as you wish.
 
+##  Live Link: [https://foysaliqbalutsob.github.io/calulator-only-html-css-js-/]
+
 ---
 
