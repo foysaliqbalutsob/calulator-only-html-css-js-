@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html id="html-root" class="dark" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Visionary Calculator Pro</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#137fec",
+              "calc-operator": "#ff9f0a",
+            },
+          },
+        },
+      };
+    </script>
+    <style type="text/tailwindcss">
+      .material-symbols-outlined {
+        font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .calc-btn {
+        @apply flex items-center justify-center rounded-full transition-all active:scale-95 select-none cursor-pointer duration-200 hover:brightness-125;
+      }
+      .glass {
+        @apply bg-white/10 backdrop-blur-md border border-white/20;
+      }
+
+      /* PC এর জন্য স্ক্রলবার এবং লেআউট ঠিক করা */
+      @media (min-width: 1024px) {
+        .device-frame {
+          transform: scale(0.9);
+        }
+      }
+    </style>
+  </head>
+  <body
+    class="bg-slate-100 dark:bg-[#0a0a0a] min-h-screen w-screen flex items-center justify-center p-4 transition-colors duration-500"
+  >
+    <div
+      class="fixed top-[-10%] left-[-10%] w-96 h-96 bg-primary/20 rounded-full blur-[100px] -z-10 hidden lg:block"
+    ></div>
+    <div
+      class="fixed bottom-[-10%] right-[-10%] w-96 h-96 bg-calc-operator/20 rounded-full blur-[100px] -z-10 hidden lg:block"
+    ></div>
+
+    <div
+      id="settings-modal"
+      class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-6"
+    >
+      <div
+        class="bg-zinc-900 text-white w-full max-w-xs rounded-[2rem] p-8 border border-white/10 shadow-2xl"
+      >
+        <h3 class="text-2xl font-bold mb-6 flex items-center gap-2">
+          <span class="material-symbols-outlined">settings</span> Settings
+        </h3>
+
+        <div class="space-y-6">
+          <div
+            class="flex items-center justify-between p-4 bg-white/5 rounded-2xl"
+          >
+            <span class="font-medium">Dark Mode</span>
+            <button
+              onclick="toggleDarkMode()"
+              id="mode-toggle"
+              class="w-14 h-8 bg-primary rounded-full relative transition-all duration-300"
+            >
+              <div
+                class="absolute left-1 top-1 w-6 h-6 bg-white rounded-full transition-transform duration-300 transform translate-x-6"
+                id="toggle-dot"
+              ></div>
+            </button>
+          </div>
+        </div>
+
+        <button
+          onclick="closeSettings()"
+          class="w-full mt-8 py-4 bg-zinc-800 rounded-2xl font-bold hover:bg-zinc-700 transition-colors"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="device-frame relative w-full max-w-[380px] h-[800px] bg-black rounded-[3.5rem] overflow-hidden flex flex-col border-[12px] border-zinc-800 shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)] transition-all"
+    >
+      <div
+        class="flex justify-between items-center px-9 pt-8 pb-2 text-white z-10"
+      >
+        <span class="text-sm font-bold" id="current-time">00:00</span>
+        <div class="flex gap-2 items-center">
+          <span class="material-symbols-outlined text-[18px]"
+            >signal_cellular_alt</span
+          >
+          <span class="material-symbols-outlined text-[18px]">wifi</span>
+          <span class="material-symbols-outlined text-[20px] rotate-90"
+            >battery_full</span
+          >
+        </div>
+      </div>
+
+      <div class="absolute top-16 right-8 z-20">
+        <button
+          onclick="openSettings()"
+          class="text-zinc-500 hover:text-white transition-colors p-2"
+        >
+          <span class="material-symbols-outlined text-2xl">settings</span>
+        </button>
+      </div>
+
+      <div class="flex-1 flex flex-col justify-end px-8 pb-8 text-right">
+        <div
+          id="prev-operation"
+          class="text-zinc-500 text-xl font-medium mb-1 h-8 transition-all"
+        ></div>
+        <div
+          id="main-display"
+          class="text-white text-7xl font-light tracking-tight overflow-hidden whitespace-nowrap transition-all"
+        >
+          0
+        </div>
+      </div>
+
+      <div class="px-6 pb-12 grid grid-cols-4 gap-3">
+        <button
+          onclick="clearDisplay()"
+          class="calc-btn aspect-square bg-zinc-400 text-black text-xl font-bold"
+        >
+          AC
+        </button>
+        <button
+          onclick="backspace()"
+          class="calc-btn aspect-square bg-zinc-400 text-black"
+        >
+          <span class="material-symbols-outlined text-2xl">backspace</span>
+        </button>
+        <button
+          onclick="appendOperator('%')"
+          class="calc-btn aspect-square bg-zinc-400 text-black"
+        >
+          <span class="material-symbols-outlined text-2xl">percent</span>
+        </button>
+        <button
+          onclick="appendOperator('/')"
+          class="calc-btn aspect-square bg-calc-operator text-white"
+        >
+          <span class="material-symbols-outlined text-4xl">÷</span>
+        </button>
+
+        <button
+          onclick="appendNumber('7')"
+          class="calc-btn aspect-square bg-zinc-800 text-white text-3xl"
+        >
+          7
+        </button>
+        <button
+          onclick="appendNumber('8')"
+          class="calc-btn aspect-square bg-zinc-800 text-white text-3xl"
+        >
+          8
+        </button>
+        <button
+          onclick="appendNumber('9')"
+          class="calc-btn aspect-square bg-zinc-800 text-white text-3xl"
+        >
+          9
+        </button>
+        <button
+          onclick="appendOperator('*')"
+          class="calc-btn aspect-square bg-calc-operator text-white"
+        >
+          <span class="material-symbols-outlined text-3xl">close</span>
+        </button>
+
+        <button
+          onclick="appendNumber('4')"
+          class="calc-btn aspect-square bg-zinc-800 text-white text-3xl"
+        >
+          4
+        </button>
+        <button
+          onclick="appendNumber('5')"
+          class="calc-btn aspect-square bg-zinc-800 text-white text-3xl"
+        >
+          5
+        </button>
+        <button
+          onclick="appendNumber('6')"
+          class="calc-btn aspect-square bg-zinc-800 text-white text-3xl"
+        >
+          6
+        </button>
+        <button
+          onclick="appendOperator('-')"
+          class="calc-btn aspect-square bg-calc-operator text-white"
+        >
+          <span class="material-symbols-outlined text-4xl">remove</span>
+        </button>
+
+        <button
+          onclick="appendNumber('1')"
+          class="calc-btn aspect-square bg-zinc-800 text-white text-3xl"
+        >
+          1
+        </button>
+        <button
+          onclick="appendNumber('2')"
+          class="calc-btn aspect-square bg-zinc-800 text-white text-3xl"
+        >
+          2
+        </button>
+        <button
+          onclick="appendNumber('3')"
+          class="calc-btn aspect-square bg-zinc-800 text-white text-3xl"
+        >
+          3
+        </button>
+        <button
+          onclick="appendOperator('+')"
+          class="calc-btn aspect-square bg-calc-operator text-white"
+        >
+          <span class="material-symbols-outlined text-4xl">add</span>
+        </button>
+
+        <button
+          onclick="appendNumber('0')"
+          class="calc-btn col-span-2 rounded-full bg-zinc-800 text-white text-3xl justify-start px-9"
+        >
+          0
+        </button>
+        <button
+          onclick="appendNumber('.')"
+          class="calc-btn aspect-square bg-zinc-800 text-white text-3xl"
+        >
+          .
+        </button>
+        <button
+          onclick="calculate()"
+          class="calc-btn aspect-square bg-calc-operator text-white"
+        >
+          <span class="material-symbols-outlined text-4xl font-bold"
+            >equal</span
+          >
+        </button>
+      </div>
+
+      <div class="h-8 flex justify-center items-center pb-4">
+        <div class="w-32 h-1.5 bg-zinc-800 rounded-full"></div>
+      </div>
+    </div>
+
+    <script>
+      let currentInput = "0";
+      let previousInput = "";
+      let operator = null;
+      let shouldResetScreen = false;
+
+      const mainDisplay = document.getElementById("main-display");
+      const prevDisplay = document.getElementById("prev-operation");
+      const root = document.getElementById("html-root");
+
+      function updateDisplay() {
+        if (currentInput.length > 7) {
+          mainDisplay.className =
+            "text-white text-5xl font-light tracking-tight overflow-hidden whitespace-nowrap transition-all";
+        } else if (currentInput.length > 5) {
+          mainDisplay.className =
+            "text-white text-6xl font-light tracking-tight overflow-hidden whitespace-nowrap transition-all";
+        } else {
+          mainDisplay.className =
+            "text-white text-7xl font-light tracking-tight overflow-hidden whitespace-nowrap transition-all";
+        }
+        mainDisplay.innerText = currentInput;
+      }
+
+      function appendNumber(num) {
+        if (currentInput === "0" || shouldResetScreen) {
+          currentInput = num;
+          shouldResetScreen = false;
+        } else {
+          if (num === "." && currentInput.includes(".")) return;
+          if (currentInput.length < 12) currentInput += num;
+        }
+        updateDisplay();
+      }
+
+      function backspace() {
+        if (shouldResetScreen) return;
+        currentInput =
+          currentInput.length > 1 ? currentInput.slice(0, -1) : "0";
+        updateDisplay();
+      }
+
+      function appendOperator(op) {
+        if (operator !== null) calculate();
+        previousInput = currentInput;
+        operator = op;
+        shouldResetScreen = true;
+        prevDisplay.innerText = `${previousInput} ${getSymbol(op)}`;
+      }
+
+      function getSymbol(op) {
+        return { "+": "+", "-": "−", "*": "×", "/": "÷", "%": "%" }[op] || op;
+      }
+
+      function calculate() {
+        if (operator === null || shouldResetScreen) return;
+        let result;
+        const prev = parseFloat(previousInput);
+        const current = parseFloat(currentInput);
+
+        switch (operator) {
+          case "+":
+            result = prev + current;
+            break;
+          case "-":
+            result = prev - current;
+            break;
+          case "*":
+            result = prev * current;
+            break;
+          case "/":
+            result = current === 0 ? "Error" : prev / current;
+            break;
+          case "%":
+            result = prev % current;
+            break;
+        }
+
+        prevDisplay.innerText = `${previousInput} ${getSymbol(
+          operator
+        )} ${currentInput} =`;
+
+        // রেজাল্ট ফরম্যাটিং
+        if (typeof result === "number") {
+          result = Math.round(result * 100000000) / 100000000;
+        }
+
+        currentInput = result.toString();
+        operator = null;
+        shouldResetScreen = true;
+        updateDisplay();
+      }
+
+      function clearDisplay() {
+        currentInput = "0";
+        previousInput = "";
+        operator = null;
+        prevDisplay.innerText = "";
+        updateDisplay();
+      }
+
+      // Modal Logic
+      function openSettings() {
+        document.getElementById("settings-modal").classList.remove("hidden");
+      }
+
+      function closeSettings() {
+        document.getElementById("settings-modal").classList.add("hidden");
+      }
+
+      function toggleDarkMode() {
+        const isDark = root.classList.toggle("dark");
+        const dot = document.getElementById("toggle-dot");
+        const btn = document.getElementById("mode-toggle");
+
+        if (isDark) {
+          dot.style.transform = "translateX(24px)";
+          btn.className =
+            "w-14 h-8 bg-primary rounded-full relative transition-all duration-300";
+        } else {
+          dot.style.transform = "translateX(0px)";
+          btn.className =
+            "w-14 h-8 bg-zinc-400 rounded-full relative transition-all duration-300";
+        }
+      }
+
+      // Keyboard Support
+      document.addEventListener("keydown", (e) => {
+        if (e.key >= "0" && e.key <= "9") appendNumber(e.key);
+        if (e.key === ".") appendNumber(".");
+        if (e.key === "Enter" || e.key === "=") {
+          e.preventDefault();
+          calculate();
+        }
+        if (e.key === "Backspace") backspace();
+        if (e.key === "+") appendOperator("+");
+        if (e.key === "-") appendOperator("-");
+        if (e.key === "*") appendOperator("*");
+        if (e.key === "/") appendOperator("/");
+        if (e.key === "Escape") {
+          clearDisplay();
+          closeSettings();
+        }
+      });
+
+      setInterval(() => {
+        const now = new Date();
+        document.getElementById("current-time").innerText =
+          now.getHours().toString().padStart(2, "0") +
+          ":" +
+          now.getMinutes().toString().padStart(2, "0");
+      }, 1000);
+    </script>
+  </body>
+</html>
